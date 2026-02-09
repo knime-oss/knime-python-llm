@@ -1088,6 +1088,15 @@ class AgentPrompterToolset:
 
 # region Agent Chat Widget
 
+@knext.parameter_group(
+    label="Content Settings", is_advanced=True, since_version="5.12.0"
+)
+class AgentChatWidgetContentSettings:
+    allow_links = knext.BoolParameter(
+        "Allow links",
+        "If checked, URLs in the chat view will be clickable and open in a new tab.",
+        default_value=False,
+    )
 
 @knext.parameter_group(
     label="Error Handling Settings", is_advanced=True, since_version="5.10.0"
@@ -1235,6 +1244,8 @@ class AgentChatWidget:
 
     data_message_prefix = _data_message_prefix_parameter()
 
+    content = AgentChatWidgetContentSettings()
+
     errors = AgentChatWidgetErrorSettings()
 
     def configure(
@@ -1364,6 +1375,7 @@ class AgentChatWidget:
             self.recursion_limit_handling,
             self.show_tool_calls_and_results,
             self.reexecution_trigger,
+            self.content.allow_links,
             self.errors.error_column_name if self.errors.has_error_column else None,
         )
 

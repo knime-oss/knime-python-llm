@@ -72,6 +72,7 @@ class AgentChatWidgetConfig:
     iteration_limit_handling: str
     show_tool_calls_and_results: bool
     reexecution_trigger: str
+    allow_links: bool
     error_column_name: Optional[str]
 
 
@@ -159,6 +160,7 @@ class AgentChatWidgetDataService:
         return {
             "show_tool_calls_and_results": self._widget_config.show_tool_calls_and_results,
             "reexecution_trigger": self._widget_config.reexecution_trigger,
+            "allow_links": self._widget_config.allow_links,
         }
 
     def get_combined_tools_workflow_info(self):

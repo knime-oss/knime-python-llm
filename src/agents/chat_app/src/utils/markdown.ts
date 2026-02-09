@@ -1,15 +1,71 @@
 import DOMPurify from "dompurify";
+import type { Config as DOMPurifyConfig } from "dompurify";
 import markdownit from "markdown-it";
 import markdownItTable from "markdown-it-multimd-table";
 
+import { navigatorUtils } from "@knime/utils";
+
 const md = markdownit({
-  html: true,
+  html: false,
   linkify: true,
   typographer: true,
   breaks: true,
 }).use(markdownItTable);
 
-const sanitizationConfig = {
+md.normalizeLink = function (url) {
+  const trimmed = url.trim();
+  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) {
+    return trimmed;
+  }
+  if (
+    /^(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:[/?#][^\s]*)?$/i.test(trimmed)
+  ) {
+    // handles bare domains in markdown links as they are not handled by linkify
+    return `https://${trimmed}`;
+  }
+
+  return trimmed;
+};
+
+md.validateLink = (url: string) => {
+  if (!/^https?:\/\//i.test(url)) {
+    return false;
+  }
+  try {
+    // block same-origin links to avoid crash
+    const urlObj = new URL(url);
+    if (urlObj.origin === window.location.origin) {
+      return false;
+    }
+  } catch {
+    return false;
+  }
+  return true;
+};
+
+const purify = DOMPurify();
+
+const MAX_URL_DISPLAY_LENGTH = 50;
+
+purify.addHook("afterSanitizeAttributes", (node) => {
+  if (node.tagName !== "A") {
+    return;
+  }
+  const href = node.getAttribute("href");
+  if (!href) {
+    return;
+  }
+  const displayUrl =
+    href.length > MAX_URL_DISPLAY_LENGTH
+      ? `${href.slice(0, MAX_URL_DISPLAY_LENGTH)}...`
+      : href;
+  const action = navigatorUtils.isMac() ? "Command" : "Control";
+  node.setAttribute("target", "_blank");
+  node.setAttribute("rel", "noopener noreferrer");
+  node.setAttribute("title", `${displayUrl}\n${action} + Click to open link`);
+});
+
+const sanitizationConfigBase: DOMPurifyConfig = {
   ALLOWED_TAGS: [
     "h1",
     "h2",
@@ -35,8 +91,20 @@ const sanitizationConfig = {
     "th",
     "td",
   ],
-  ALLOWED_ATTR: ["style"],
+  ALLOWED_ATTR: [],
 };
 
-export const renderMarkdown = (src: string) =>
-  DOMPurify.sanitize(md.render(src), sanitizationConfig);
+export const renderMarkdown = (src: string, allowLinks: boolean = false) => {
+  const sanitizationConfig = { ...sanitizationConfigBase };
+  if (allowLinks) {
+    sanitizationConfig.ALLOWED_TAGS = [
+      ...(sanitizationConfig.ALLOWED_TAGS ?? []),
+      "a",
+    ];
+    sanitizationConfig.ALLOWED_ATTR = [
+      ...(sanitizationConfig.ALLOWED_ATTR ?? []),
+      "href",
+    ];
+  }
+  return purify.sanitize(md.render(src), sanitizationConfig);
+};

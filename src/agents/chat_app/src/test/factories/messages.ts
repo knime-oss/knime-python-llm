@@ -61,9 +61,11 @@ export const createViewMessage = (
 export const createConfig = (
   showToolCalls = true,
   reexecution_trigger: ReexecutionTrigger = "NONE",
+  allowLinks = false,
 ): Config => ({
   show_tool_calls_and_results: showToolCalls,
   reexecution_trigger,
+  allow_links: allowLinks,
 });
 
 export const createTimeline = (

@@ -22,7 +22,7 @@ describe("renderMarkdown", () => {
     const result = renderMarkdown(dirty);
 
     expect(result).not.toContain("<script>");
-    expect(result).toContain("<p>Text</p>");
+    expect(result).toContain("Text");
   });
 
   it("retains allowed tags", () => {
@@ -40,16 +40,17 @@ describe("renderMarkdown", () => {
 
     const result = renderMarkdown(input);
 
-    expect(result).not.toContain("onclick=");
-    expect(result).toContain("<p>Click me</p>");
+    expect(result).not.toMatch(/<[^>]+onclick=/i);
+    expect(result).toContain("Click me");
   });
 
-  it("retains allowed attributes", () => {
+  it("removes disallowed style attributes", () => {
     const input = '<p style="color:red;">Red text</p>';
 
     const result = renderMarkdown(input);
 
-    expect(result).toContain('style="color:red;"');
+    expect(result).not.toMatch(/<[^>]+style=/i);
+    expect(result).toContain("Red text");
   });
 
   it("escapes inline code", () => {
@@ -59,5 +60,98 @@ describe("renderMarkdown", () => {
 
     expect(result).toContain("&lt;script&gt;");
     expect(includesTag(result, "code")).toBe(true);
+  });
+
+  describe("links", () => {
+    const linkInput = "[KNIME](https://www.knime.com)";
+
+    it("renders links when allowLinks is true", () => {
+      const result = renderMarkdown(linkInput, true);
+
+      expect(includesTag(result, "a")).toBe(true);
+      expect(result).toContain('href="https://www.knime.com"');
+      expect(result).toContain("KNIME");
+    });
+
+    it("does not render links when allowLinks is false", () => {
+      const result = renderMarkdown(linkInput, false);
+
+      expect(includesTag(result, "a")).toBe(false);
+      expect(result).not.toContain('href="https://www.knime.com"');
+      expect(result).toContain("KNIME");
+    });
+
+    it("injects security attributes into links", () => {
+      const result = renderMarkdown(linkInput, true);
+
+      expect(result).toContain('target="_blank"');
+      expect(result).toContain('rel="noopener noreferrer"');
+    });
+
+    it("automatically linkifies URLs", () => {
+      const input = "Check out https://www.knime.com";
+      const result = renderMarkdown(input, true);
+
+      expect(includesTag(result, "a")).toBe(true);
+      expect(result).toContain('href="https://www.knime.com"');
+    });
+
+    it("sanitizes same-origin links", () => {
+      const origin = window.location.origin;
+      const input = `[Internal](${origin}/some/internal/path)`;
+      const result = renderMarkdown(input, true);
+
+      expect(result).not.toContain(`href="${origin}`);
+      expect(result).toContain("Internal");
+    });
+
+    it("sanitizes dangerous protocols in markdown links", () => {
+      const input = '[Click](javascript:alert("XSS"))';
+      const result = renderMarkdown(input, true);
+
+      expect(result).not.toContain('href="javascript:');
+    });
+
+    it("sanitizes dangerous protocols in raw HTML links", () => {
+      const input = "<a href=\"javascript:alert('XSS')\">Click</a>";
+      const result = renderMarkdown(input, true);
+
+      expect(result).not.toContain('href="javascript:');
+      expect(result).not.toContain("<a");
+      expect(result).toContain("Click");
+    });
+
+    it("injects title attribute with URL and instruction", () => {
+      const result = renderMarkdown(linkInput, true);
+
+      expect(result).toContain("https://www.knime.com");
+      expect(result).toMatch(/Click to open link/);
+    });
+
+    it("truncates long URLs in the title", () => {
+      const longUrl = `https://www.knime.com/${"a".repeat(60)}`;
+      const input = `[link](${longUrl})`;
+      const result = renderMarkdown(input, true);
+
+      expect(result).toContain(`${longUrl.slice(0, 50)}...`);
+    });
+
+    it("blocks explicit mailto links", () => {
+      const input = "[Contact](mailto:support@example.com)";
+      const result = renderMarkdown(input, true);
+
+      expect(includesTag(result, "a")).toBe(false);
+      expect(result).not.toContain('href="');
+      expect(result).toContain("Contact");
+    });
+
+    it("blocks bare email addresses in links", () => {
+      const input = "[mailing](test.test@gmail.com)";
+      const result = renderMarkdown(input, true);
+
+      expect(includesTag(result, "a")).toBe(false);
+      expect(result).not.toContain('href="');
+      expect(result).toContain("mailing");
+    });
   });
 });

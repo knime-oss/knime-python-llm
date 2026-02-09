@@ -89,6 +89,7 @@ export type ChatItem = Message | Timeline;
 export interface Config {
   show_tool_calls_and_results: boolean;
   reexecution_trigger: ReexecutionTrigger;
+  allow_links: boolean;
 }
 
 export type ReexecutionTrigger = "NONE" | "INTERACTION";

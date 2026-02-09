@@ -1,13 +1,18 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
+import { useChatStore } from "../../stores/chat";
 import { renderMarkdown } from "../../utils/markdown";
 
 const props = defineProps<{
   markdown: string;
 }>();
 
-const htmlContent = computed(() => renderMarkdown(props.markdown));
+const chatStore = useChatStore();
+
+const htmlContent = computed(() =>
+  renderMarkdown(props.markdown, chatStore.allowLinks || false),
+);
 </script>
 
 <template>
@@ -19,6 +24,15 @@ const htmlContent = computed(() => renderMarkdown(props.markdown));
 .content :deep() {
   overflow-wrap: break-word;
   overflow-x: hidden;
+
+  & a {
+    color: var(--knime-cornflower);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
 
   & > *:first-child {
     margin-top: 0;

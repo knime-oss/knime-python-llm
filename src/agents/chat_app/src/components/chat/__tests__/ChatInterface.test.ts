@@ -138,6 +138,7 @@ describe("ChatInterface", () => {
     chatStore.config = {
       show_tool_calls_and_results: false,
       reexecution_trigger: "NONE",
+      allow_links: false,
     };
     await wrapper.vm.$nextTick();
 
@@ -160,6 +161,7 @@ describe("ChatInterface", () => {
     chatStore.config = {
       show_tool_calls_and_results: false,
       reexecution_trigger: "NONE",
+      allow_links: false,
     };
     chatStore.isInterrupted = true;
     await wrapper.vm.$nextTick();
@@ -239,6 +241,7 @@ describe("ChatInterface", () => {
     chatStore.config = {
       show_tool_calls_and_results: false,
       reexecution_trigger: "NONE",
+      allow_links: false,
     };
     await wrapper.vm.$nextTick();
 

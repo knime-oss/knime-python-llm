@@ -166,6 +166,15 @@ describe("chat store", () => {
       store.config = createConfig(false);
       expect(store.shouldShowToolCalls).toBe(false);
     });
+
+    it("allowLinks returns config value", () => {
+      const { store } = setupStore();
+      store.config = createConfig(true, "NONE", true);
+      expect(store.allowLinks).toBe(true);
+
+      store.config = createConfig(true, "NONE", false);
+      expect(store.allowLinks).toBe(false);
+    });
   });
 
   describe("addErrorMessage", () => {
