@@ -58,7 +58,7 @@ import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.port.PortType;
-import org.knime.core.webui.node.impl.WebUINodeModel;
+import org.knime.node.parameters.legacy.nodeimpl.WebUINodeModel;
 
 /**
  * Node model for the Message Part Extractor node.

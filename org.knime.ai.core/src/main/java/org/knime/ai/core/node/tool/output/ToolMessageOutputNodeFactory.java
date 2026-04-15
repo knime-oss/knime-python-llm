@@ -48,8 +48,8 @@
  */
 package org.knime.ai.core.node.tool.output;
 
-import org.knime.core.webui.node.impl.WebUINodeConfiguration;
-import org.knime.core.webui.node.impl.WebUINodeFactory;
+import org.knime.node.parameters.legacy.nodeimpl.WebUINodeConfiguration;
+import org.knime.node.parameters.legacy.nodeimpl.WebUINodeFactory;
 
 /**
  * @author Martin Horn, KNIME GmbH, Konstanz, Germany

@@ -49,7 +49,7 @@
 package org.knime.ai.core.node.tool.output;
 
 import org.knime.node.parameters.NodeParameters;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.validation.internal.WorkflowIOParameterNameValidation;
+import org.knime.node.parameters.experimental.validation.WorkflowIOParameterNameValidation;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.widget.text.TextInputWidget;
 

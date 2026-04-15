@@ -81,7 +81,7 @@ import org.knime.core.data.def.StringCell;
 import org.knime.core.data.image.png.PNGImageCellFactory;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.util.FileUtil;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.singleselection.StringOrEnum;
+import org.knime.node.parameters.widget.choices.StringOrEnum;
 import org.osgi.framework.FrameworkUtil;
 
 @SuppressWarnings({"restriction", "static-method"})
