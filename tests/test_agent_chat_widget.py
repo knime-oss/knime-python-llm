@@ -33,9 +33,7 @@ def setUpModule():
     _backend_patcher = patch.object(kn, "_backend", _MockBackend())
     _backend_patcher.start()
 
-    _logical_patcher = patch.object(
-        knext, "logical", lambda value_type: knext.string()
-    )
+    _logical_patcher = patch.object(knext, "logical", lambda value_type: knext.string())
     _logical_patcher.start()
 
     _inactiveport_present = hasattr(knext, "InactivePort")
@@ -68,7 +66,9 @@ def tearDownModule():
     else:
         delattr(knext, "InactivePort")
 
-   _sysmodules_patcher.stop()
+    _sysmodules_patcher.stop()
+
+
 class _MockContext:
     def __init__(self, view_data, num_data_outputs, combined_tools_workflow):
         self._view_data_value = view_data
