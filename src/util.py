@@ -429,6 +429,22 @@ async def abatched_apply(afn, inputs: list, batch_size: int) -> list:
     return outputs
 
 
+async def concurrent_abatched_apply(
+    afn, inputs: list, batch_size: int, max_concurrent: int
+) -> list:
+    import asyncio
+
+    batches = list(_generate_batches(inputs, batch_size))
+    semaphore = asyncio.Semaphore(max_concurrent)
+
+    async def run(batch):
+        async with semaphore:
+            return await afn(batch)
+
+    results = await asyncio.gather(*[run(b) for b in batches])
+    return [item for sub in results for item in sub]
+
+
 def batched_apply(fn: Callable[[list], list], inputs: list, batch_size: int) -> list:
     outputs = []
     for batch in _generate_batches(inputs, batch_size):

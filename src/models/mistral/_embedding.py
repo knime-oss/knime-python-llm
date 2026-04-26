@@ -57,6 +57,10 @@ from ._auth import (
     mistral_auth_port_type,
 )
 from ..base import EmbeddingsPortObjectSpec, EmbeddingsPortObject
+from ._batched_embeddings import BatchedMistralAIEmbeddings
+
+_DEFAULT_BATCH_SIZE = 256
+_DEFAULT_NUM_CONCURRENT_REQUESTS = 1
 
 
 class MistralEmbeddingsPortObjectSpec(EmbeddingsPortObjectSpec):
@@ -64,10 +68,14 @@ class MistralEmbeddingsPortObjectSpec(EmbeddingsPortObjectSpec):
         self,
         auth: MistralAuthenticationPortObjectSpec,
         model: str,
+        batch_size: int = _DEFAULT_BATCH_SIZE,
+        num_concurrent_requests: int = _DEFAULT_NUM_CONCURRENT_REQUESTS,
     ) -> None:
         super().__init__()
         self._auth = auth
         self._model = model
+        self._batch_size = batch_size
+        self._num_concurrent_requests = num_concurrent_requests
 
     @property
     def auth(self) -> MistralAuthenticationPortObjectSpec:
@@ -77,6 +85,14 @@ class MistralEmbeddingsPortObjectSpec(EmbeddingsPortObjectSpec):
     def model(self) -> str:
         return self._model
 
+    @property
+    def batch_size(self) -> int:
+        return self._batch_size
+
+    @property
+    def num_concurrent_requests(self) -> int:
+        return self._num_concurrent_requests
+
     def validate_context(self, ctx):
         self._auth.validate_context(ctx)
 
@@ -84,12 +100,21 @@ class MistralEmbeddingsPortObjectSpec(EmbeddingsPortObjectSpec):
         return {
             "auth": self._auth.serialize(),
             "model": self._model,
+            "batch_size": self._batch_size,
+            "num_concurrent_requests": self._num_concurrent_requests,
         }
 
     @classmethod
     def deserialize(cls, data: dict):
         auth = MistralAuthenticationPortObjectSpec.deserialize(data["auth"])
-        return cls(auth=auth, model=data["model"])
+        return cls(
+            auth=auth,
+            model=data["model"],
+            batch_size=data.get("batch_size", _DEFAULT_BATCH_SIZE),
+            num_concurrent_requests=data.get(
+                "num_concurrent_requests", _DEFAULT_NUM_CONCURRENT_REQUESTS
+            ),
+        )
 
 
 class MistralEmbeddingsPortObject(EmbeddingsPortObject):
@@ -108,12 +133,17 @@ class MistralEmbeddingsPortObject(EmbeddingsPortObject):
             api_key, self.spec.auth.base_url
         )
 
-        return MistralAIEmbeddings(
+        base_model = MistralAIEmbeddings(
             api_key=api_key,
             endpoint=self.spec.auth.base_url,
             model=self.spec.model,
             client=client,
             async_client=async_client,
+        )
+        return BatchedMistralAIEmbeddings(
+            base_model,
+            batch_size=self.spec.batch_size,
+            num_concurrent_requests=self.spec.num_concurrent_requests,
         )
 
 
@@ -210,6 +240,23 @@ class MistralEmbeddingModelConnector:
         knext.Effect.SHOW,
     )
 
+    batch_size = knext.IntParameter(
+        "Batch size",
+        "Maximum number of documents sent per embedding API request. "
+        "The Mistral AI API rejects requests with more than 256 inputs.",
+        default_value=_DEFAULT_BATCH_SIZE,
+        min_value=1,
+        is_advanced=True,
+    )
+
+    num_concurrent_requests = knext.IntParameter(
+        "Number of concurrent requests",
+        "How many embedding batches may be in-flight concurrently when using the async execution path.",
+        default_value=_DEFAULT_NUM_CONCURRENT_REQUESTS,
+        min_value=1,
+        is_advanced=True,
+    )
+
     def configure(
         self,
         ctx: knext.ConfigurationContext,
@@ -231,6 +278,8 @@ class MistralEmbeddingModelConnector:
         return MistralEmbeddingsPortObjectSpec(
             auth=auth,
             model=self._get_active_model(),
+            batch_size=self.batch_size,
+            num_concurrent_requests=self.num_concurrent_requests,
         )
 
     def _get_active_model(self) -> str:
