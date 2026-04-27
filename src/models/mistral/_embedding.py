@@ -251,7 +251,9 @@ class MistralEmbeddingModelConnector:
 
     num_concurrent_requests = knext.IntParameter(
         "Number of concurrent requests",
-        "How many embedding batches may be in-flight concurrently when using the async execution path.",
+        "The number of batches sent to the Mistral AI API at the same time. "
+        "Increasing this value can speed up embedding of large document collections, "
+        "but setting it too high may trigger API rate limit errors.",
         default_value=_DEFAULT_NUM_CONCURRENT_REQUESTS,
         min_value=1,
         is_advanced=True,

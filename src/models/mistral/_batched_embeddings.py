@@ -43,9 +43,10 @@
 # ------------------------------------------------------------------------
 
 import util
+from langchain_core.embeddings import Embeddings
 
 
-class BatchedMistralAIEmbeddings:
+class BatchedMistralAIEmbeddings(Embeddings):
     """Wraps MistralAIEmbeddings to split large inputs into batches.
 
     Necessary because the Mistral API rejects requests with more than 256 inputs.
