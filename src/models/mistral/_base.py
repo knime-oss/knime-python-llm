@@ -45,8 +45,7 @@
 import knime.extension as knext
 from ..base import model_category
 
-# TODO: Replace with a dedicated Mistral AI icon once available
-mistral_icon = "icons/generic/brain.png"
+mistral_icon = "icons/mistral/Mistral.png"
 mistral_category = knext.category(
     path=model_category,
     name="Mistral AI",
