@@ -5,6 +5,8 @@ import markdownItTable from "markdown-it-multimd-table";
 
 import { navigatorUtils } from "@knime/utils";
 
+const MAX_URL_DISPLAY_LENGTH = 50;
+
 const md = markdownit({
   html: false,
   linkify: true,
@@ -12,28 +14,21 @@ const md = markdownit({
   breaks: true,
 }).use(markdownItTable);
 
-md.normalizeLink = function (url) {
-  const trimmed = url.trim();
-  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) {
-    return trimmed;
-  }
-  if (
-    /^(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:[/?#][^\s]*)?$/i.test(trimmed)
-  ) {
-    // handles bare domains in markdown links as they are not handled by linkify
-    return `https://${trimmed}`;
-  }
-
-  return trimmed;
-};
-
+// Overwrites md.validateLink to make it more restrictive by only allowing http(s) links.
+// Local links are blocked as they can lock the AP in a full-size chat window.
+// Same-origin links are blocked to avoid links to internal knime packages, which can
+// lock the AP in a "no resource found" error screen.
+const defaultValidateLink = md.validateLink.bind(md);
 md.validateLink = (url: string) => {
-  if (!/^https?:\/\//i.test(url)) {
+  if (!defaultValidateLink(url)) {
+    return false;
+  }
+  const str = url.trim().toLowerCase();
+  if (!/^https?:\/\//i.test(str)) {
     return false;
   }
   try {
-    // block same-origin links to avoid crash
-    const urlObj = new URL(url);
+    const urlObj = new URL(str);
     if (urlObj.origin === window.location.origin) {
       return false;
     }
@@ -44,8 +39,6 @@ md.validateLink = (url: string) => {
 };
 
 const purify = DOMPurify();
-
-const MAX_URL_DISPLAY_LENGTH = 50;
 
 purify.addHook("afterSanitizeAttributes", (node) => {
   if (node.tagName !== "A") {
@@ -59,7 +52,9 @@ purify.addHook("afterSanitizeAttributes", (node) => {
     href.length > MAX_URL_DISPLAY_LENGTH
       ? `${href.slice(0, MAX_URL_DISPLAY_LENGTH)}...`
       : href;
-  const action = navigatorUtils.isMac() ? "Command" : "Control";
+  const action = navigatorUtils.isMac() ? "Cmd" : "Ctrl";
+  // Open links in a new tab; rel="noopener noreferrer" prevents the new page
+  // from accessing window.opener (tabnabbing) and leaking the referrer URL.
   node.setAttribute("target", "_blank");
   node.setAttribute("rel", "noopener noreferrer");
   node.setAttribute("title", `${displayUrl}\n${action} + Click to open link`);

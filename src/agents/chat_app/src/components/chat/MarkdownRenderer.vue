@@ -11,7 +11,7 @@ const props = defineProps<{
 const chatStore = useChatStore();
 
 const htmlContent = computed(() =>
-  renderMarkdown(props.markdown, chatStore.allowLinks || false),
+  renderMarkdown(props.markdown, chatStore.allowLinks),
 );
 </script>
 

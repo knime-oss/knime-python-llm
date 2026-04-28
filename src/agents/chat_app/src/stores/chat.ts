@@ -234,7 +234,7 @@ export const useChatStore = defineStore("chat", () => {
     () => config.value?.show_tool_calls_and_results,
   );
 
-  const allowLinks = computed(() => config.value?.allow_links);
+  const allowLinks = computed(() => !!config.value?.allow_links);
 
   // actions
   function addErrorMessage(errorType: keyof typeof ERROR_MESSAGES) {
