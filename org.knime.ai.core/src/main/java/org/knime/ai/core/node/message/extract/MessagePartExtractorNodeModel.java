@@ -65,7 +65,6 @@ import org.knime.node.parameters.legacy.nodeimpl.WebUINodeModel;
  *
  * @author Adrian Nembach, KNIME GmbH, Konstanz, Germany
  */
-@SuppressWarnings("restriction")
 final class MessagePartExtractorNodeModel extends WebUINodeModel<MessagePartExtractorSettings> {
 
     protected MessagePartExtractorNodeModel() {

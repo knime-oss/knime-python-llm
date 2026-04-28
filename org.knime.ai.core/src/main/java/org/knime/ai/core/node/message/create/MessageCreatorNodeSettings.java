@@ -77,7 +77,6 @@ import org.knime.node.parameters.widget.text.TextAreaWidget;
  *
  * @author Seray Arslan, KNIME GmbH, Konstanz, Germany
  */
-@SuppressWarnings("restriction")
 final class MessageCreatorNodeSettings implements NodeParameters {
 
     enum InputType {

@@ -67,7 +67,6 @@ import org.knime.filehandling.core.port.FileSystemPortObject;
 /**
  * @author Martin Horn, KNIME GmbH, Konstanz, Germany
  */
-@SuppressWarnings("restriction")
 public final class WorkflowToToolNodeFactory extends ConfigurableNodeFactory<WorkflowToToolNodeModel>
     implements NodeDialogFactory {
 

@@ -54,7 +54,6 @@ import org.knime.node.parameters.legacy.nodeimpl.WebUINodeFactory;
 /**
  * @author Martin Horn, KNIME GmbH, Konstanz, Germany
  */
-@SuppressWarnings("restriction")
 public final class ToolMessageOutputNodeFactory extends WebUINodeFactory<ToolMessageOutputNodeModel> {
 
     private static final String DESCRIPTION = """

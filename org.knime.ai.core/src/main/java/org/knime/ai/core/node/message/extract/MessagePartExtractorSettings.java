@@ -68,7 +68,6 @@ import org.knime.node.parameters.widget.choices.util.CompatibleColumnsProvider;
  *
  * @author Adrian Nembach, KNIME GmbH, Konstanz, Germany
  */
-@SuppressWarnings("restriction")
 final class MessagePartExtractorSettings implements NodeParameters {
 
     @HorizontalLayout

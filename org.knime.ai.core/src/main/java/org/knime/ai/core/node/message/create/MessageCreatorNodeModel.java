@@ -73,7 +73,6 @@ import org.knime.node.parameters.legacy.nodeimpl.WebUINodeModel;
  *
  * @author Seray Arslan, KNIME GmbH, Konstanz, Germany
  */
-@SuppressWarnings("restriction")
 final class MessageCreatorNodeModel extends WebUINodeModel<MessageCreatorNodeSettings> {
 
     /**

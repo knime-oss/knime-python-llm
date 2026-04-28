@@ -56,7 +56,6 @@ import org.knime.node.parameters.legacy.nodeimpl.WebUINodeFactory;
  *
  * @author Seray Arslan, KNIME GmbH, Konstanz, Germany
  */
-@SuppressWarnings("restriction")
 public final class MessageCreatorNodeFactory extends WebUINodeFactory<MessageCreatorNodeModel>{
 
     private static final WebUINodeConfiguration CONFIG = WebUINodeConfiguration.builder()
