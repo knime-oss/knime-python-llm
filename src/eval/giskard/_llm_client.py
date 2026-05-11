@@ -125,5 +125,9 @@ class KnimeLLMClient(LLMClient):
             # fallback
             return ChatMessage(content=content, role=role)
 
+    def get_config(self) -> dict:
+        """Return the configuration of the LLM client."""
+        return {"client_type": self.__class__.__name__}
+
     def _convert_messages(self, messages: Sequence[ChatMessage]):
         return [self._create_message(msg.role, msg.content) for msg in messages]
