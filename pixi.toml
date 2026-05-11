@@ -78,6 +78,7 @@ mpmath = "~=1.3.0" # Forced to Conda: transitive req. by sympy
 mlflow-skinny = "~=3.8.1" # Forced to Conda: transitive req. by giskard
 sentry-sdk = "~=2.50.0" # Forced to Conda: transitive req. by giskard
 num2words = "~=0.5.14" # Forced to Conda: transitive req. by multiple packages
+datasets = "~=4.8.5" # Forced to Conda: transitive req. by giskard
 # ormsgpack = "*" # Forced to Conda: transitive req. by multiple packages (Note: missing on osx-arm64)
 
 # --- Git & Utilities ---
