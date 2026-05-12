@@ -559,6 +559,13 @@ class GiskardRAGETEvaluator:
         """Creates a KNIME Table from the report DataFrame."""
         df = report.to_pandas()
 
+        # correctness_reason only exists if at least one question is incorrect
+        if "correctness_reason" not in df.columns:
+            df["correctness_reason"] = ""
+        else:
+            # before we bumped giskard to version 19, the column contained empty strings for correct answers
+            df["correctness_reason"].fillna("")
+
         # drop conversation_history as it is currently always empty
         df = df.drop("conversation_history", axis=1)
 
