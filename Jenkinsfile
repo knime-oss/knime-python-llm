@@ -1,9 +1,7 @@
 #!groovy
-def BN = (BRANCH_NAME == 'master' || BRANCH_NAME.startsWith('releases/')) ? BRANCH_NAME : 'releases/2026-06'
+library "knime-pipeline@$DEFAULT_LIBRARY_VERSION"
 
 def repositoryName = 'knime-python-llm'
-
-library "knime-pipeline@$BN"
 
 properties([
     /*
