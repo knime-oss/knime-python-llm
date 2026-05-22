@@ -122,9 +122,7 @@ opentelemetry-sdk = ">=1.39.1" # overwrites tight version coupling from exporter
 
 [feature.build.dependencies]
 python = "3.13.*"
-knime-extension-bundling = "5.11.*"
-jake = "*"
-setuptools = "<81" # setuptools 81+ removed pkg_resources, which cyclonedx-py still imports
+knime-extension-bundling = "5.12.*"
 
 [feature.dev.dependencies]
 debugpy = "*"
