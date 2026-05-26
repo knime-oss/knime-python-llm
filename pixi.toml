@@ -108,6 +108,7 @@ gpt4all = ">=2.8.2,<3" # Direct: used in models/gpt4all/
 # --- Vector Stores & Indexes ---
 faiss-cpu = ">=1.10.0,<2" # Direct: used in indexes/faiss.py
 langchain-chroma = ">=1.1.0,<2" # Direct: used in indexes/chroma.py installed via pypi because conda packages don't support python 3.13
+chromadb = ">=1.5.3" # Transitive (via langchain-chroma): 1.5.3+ dropped the hard posthog<6 dep, removing the conflict with giskard's posthog 7.x
 
 # --- Evaluation ---
 giskard = ">=2.19.1,<3" # Direct: used for model evaluation in eval/
@@ -116,7 +117,6 @@ giskard = ">=2.19.1,<3" # Direct: used for model evaluation in eval/
 scipy = ">=1.14.1" # overwrites giskard version bound
 numpy = ">=2.0.0"
 pandas = ">=2.3.3" # overwrites ibm version bound
-posthog = ">=2.4.0" # overwrites chromadb upper bound (<6), allowing giskard's posthog 7.x
 opentelemetry-sdk = ">=1.39.1" # overwrites tight version coupling from exporter packages
 
 
