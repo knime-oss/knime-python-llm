@@ -530,23 +530,31 @@ class AzureOpenAIAuthenticator:
     ):
         import openai
 
-        # Get API key from credential spec or credential settings
+        # Build the auth argument that matches the credential source. A
+        # connected credential port carries an Entra/OAuth token that must be
+        # sent as a Bearer token (azure_ad_token), whereas the node's own
+        # credentials carry a static API key (api-key header). openai >= 2.34
+        # dropped the bearer fallback that previously let an OAuth token pass
+        # through api_key, so the two must now go through the correct parameter
+        # — mirroring the split in OpenAIAuthenticationPortObjectSpec.get_azure_http_client.
         if credential_spec is not None:
             try:
-                api_key = credential_spec.auth_parameters
+                auth_kwargs = {"azure_ad_token": credential_spec.auth_parameters}
             except ValueError:
                 raise knext.InvalidParametersError(
                     """The Azure OpenAI API key is not available. Make sure that the node you are using to pass the
                     credential port object is still passing the valid API key to the downstream nodes."""
                 )
         else:
-            api_key = ctx.get_credentials(
-                self.credentials_settings.credentials_param,
-            ).password
+            auth_kwargs = {
+                "api_key": ctx.get_credentials(
+                    self.credentials_settings.credentials_param,
+                ).password
+            }
 
         try:
             openai.AzureOpenAI(
-                api_key=api_key,
+                **auth_kwargs,
                 api_version=self.azure_connection.api_version,
                 azure_endpoint=self.azure_connection.api_base,
             ).models.list()
