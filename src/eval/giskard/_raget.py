@@ -564,7 +564,7 @@ class GiskardRAGETEvaluator:
             df["correctness_reason"] = ""
         else:
             # before we bumped giskard to version 19, the column contained empty strings for correct answers
-            df["correctness_reason"].fillna("")
+            df["correctness_reason"] = df["correctness_reason"].fillna("")
 
         # drop conversation_history as it is currently always empty
         df = df.drop("conversation_history", axis=1)
