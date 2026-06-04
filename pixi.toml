@@ -119,6 +119,7 @@ opentelemetry-sdk = ">=1.39.1" # overwrites tight version coupling from exporter
 [feature.build.dependencies]
 python = "3.13.*"
 knime-extension-bundling = "5.12.*"
+pixi-pack = ">=0.7.7"          # bundling 202606031606 ships pixi 0.70 (writes lockfile v7) but pixi-pack 0.7.5 (v6-only); 0.7.7+ reads v7
 
 [feature.dev.dependencies]
 debugpy = "*"
