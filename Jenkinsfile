@@ -54,6 +54,7 @@ try {
                     'knime-server-client',
                     'knime-js-base',
                     'knime-cef',
+                    'knime-executor-browser-service',
                     'knime-com-shared',
                     'knime-hubclient-sdk',
                     'knime-bigdata',
