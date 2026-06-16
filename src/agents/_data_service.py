@@ -335,8 +335,8 @@ class FrontendConversation:
         # split the node-view-ids out into a separate message
         content = None
         viewNodeIds = []
-        if hasattr(message, "content"):
-            split = message.content.split("View node IDs")
+        if hasattr(message, "text"):
+            split = message.text.split("View node IDs")
             content = split[0]
             viewNodeIds = split[1].strip().split(",") if len(split) > 1 else []
 

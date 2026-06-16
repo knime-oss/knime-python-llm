@@ -84,7 +84,7 @@ class _ChatOpenAI(ChatOpenAI):
 
     def _warn_if_reasoning_exhausted(self, msg) -> None:
         if (
-            getattr(msg, "content", None) == ""
+            getattr(msg, "text", None) == ""
             and getattr(msg, "response_metadata", {}).get("finish_reason") == "length"
         ):
             warn_msg = (

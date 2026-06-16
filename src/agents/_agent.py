@@ -77,7 +77,7 @@ def validate_ai_message(msg: AIMessage):
                 f"Details: {user_error}\n"
                 "Tip: Check your tool definition and arguments, or try rephrasing your prompt."
             )
-    elif msg.content == "":
+    elif msg.text == "":
         if finish_reason == "length":
             raise ValueError(
                 "The LLM generated an empty response because it used all response tokens for its internal "

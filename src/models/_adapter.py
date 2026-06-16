@@ -123,16 +123,9 @@ class LLMChatModelAdapter(BaseChatModel):
             # if the template doesn't include the predefined pattern "%1",
             # the template input will be ignored and only the entered message will be passed
             if "%1" in template:
-                message = template.replace(
-                    "%1",
-                    (
-                        m.content
-                        if isinstance(m, (HumanMessage, SystemMessage))
-                        else m.content
-                    ),
-                )
+                message = template.replace("%1", m.text)
             else:
-                message = m.content
+                message = m.text
 
             string_messages.append(message)
 

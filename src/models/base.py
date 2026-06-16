@@ -778,7 +778,7 @@ class LLMPrompter:
         responses = await llm.abatch(sub_batch)
         if isinstance(llm, BaseChatModel):
             # chat models return AIMessage, therefore content field of the response has to be extracted
-            responses = [response.content for response in responses]
+            responses = [response.text for response in responses]
         if progress_tracker:
             progress_tracker.update_progress(len(sub_batch))
         return responses
@@ -1400,7 +1400,7 @@ class ChatModelPrompter:
     ) -> dict:
         row = {
             self.conversation_settings.role_column: message.type,
-            self.conversation_settings.content_column: message.content,
+            self.conversation_settings.content_column: message.text,
         }
         if include_tool_columns:
             if tool_call is None:

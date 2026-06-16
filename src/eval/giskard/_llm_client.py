@@ -104,7 +104,7 @@ class KnimeLLMClient(LLMClient):
         converted_messages = self._convert_messages(messages)
         answer = model.invoke(converted_messages)
         if isinstance(model, BaseChatModel):
-            answer = answer.content
+            answer = answer.text
         return ChatMessage(role="assistant", content=answer)
 
     _role_to_message_type = {

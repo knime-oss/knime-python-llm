@@ -122,7 +122,7 @@ def _convert_message_to_dict(message: BaseMessage) -> dict[str, Any]:
     if isinstance(message, HumanMessage):
         return {"role": "user", "content": message.content}
     elif isinstance(message, AIMessage):
-        msg: dict[str, Any] = {"role": "assistant", "content": message.content or ""}
+        msg: dict[str, Any] = {"role": "assistant", "content": message.text or ""}
         # Include tool calls if present
         if hasattr(message, "tool_calls") and message.tool_calls:
             import json

@@ -195,7 +195,7 @@ class HFChat(BaseChatModel):
             if isinstance(msg, lcm.SystemMessage):
                 return {"role": "system", "content": msg.content}
             if isinstance(msg, lcm.AIMessage):
-                return {"role": "assistant", "content": msg.content}
+                return {"role": "assistant", "content": msg.text}
             if isinstance(msg, lcm.HumanMessage):
                 return {"role": "user", "content": msg.content}
             if isinstance(msg, lcm.ToolMessage):

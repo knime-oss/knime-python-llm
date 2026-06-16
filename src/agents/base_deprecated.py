@@ -459,7 +459,7 @@ class AgentChatViewDataService:
                     if isinstance(new_message, HumanMessage):
                         continue
                     # hide langgraph's recursion message from frontend
-                    if new_message.content != LANGGRAPH_RECURSION_MESSAGE:
+                    if new_message.text != LANGGRAPH_RECURSION_MESSAGE:
                         fe_messages = self._to_frontend_messages(new_message)
                         is_ai = isinstance(new_message, AIMessage)
                         for fe_msg in fe_messages:
@@ -492,8 +492,8 @@ class AgentChatViewDataService:
         # split the node-view-ids out into a separate message
         content = None
         viewNodeIds = []
-        if hasattr(message, "content"):
-            split = message.content.split("View node IDs")
+        if hasattr(message, "text"):
+            split = message.text.split("View node IDs")
             content = split[0]
             viewNodeIds = split[1].strip().split(",") if len(split) > 1 else []
 
